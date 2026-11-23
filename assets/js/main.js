@@ -7,13 +7,12 @@
     element.textContent = String(new Date().getFullYear());
   });
 
-  // Follow the browser's colour scheme until the visitor picks one; then remember it.
+  // Light is the default; the visitor's choice of dark is remembered.
   // The saved choice is applied by an inline script in <head>, before first paint.
   const toggle = document.querySelector('.theme-toggle');
   if (toggle) {
     const root = document.documentElement;
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)');
-    const current = () => root.dataset.theme || (prefersDark.matches ? 'dark' : 'light');
+    const current = () => root.dataset.theme || 'light';
     const render = () => {
       const next = current() === 'dark' ? 'light' : 'dark';
       toggle.querySelector('.theme-label').textContent = next === 'dark' ? 'Dark' : 'Light';
@@ -32,7 +31,6 @@
       }
       render();
     });
-    prefersDark.addEventListener('change', render);
     toggle.hidden = false;
     render();
   }

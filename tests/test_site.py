@@ -15,6 +15,10 @@ REDIRECTS = {
 REQUIRED_ASSETS = (
     "assets/css/styles.css",
     "assets/js/main.js",
+    "assets/js/figure.js",
+    "assets/js/vendor/three.module.min.js",
+    "assets/js/vendor/three.core.js",
+    "assets/js/vendor/three.LICENSE",
     "assets/icons/favicon.svg",
 )
 
@@ -173,6 +177,16 @@ class SiteContractTests(unittest.TestCase):
         for layer in ("authority", "protocols", "keys", "entropy"):
             self.assertIn(layer, page.visible_text)
 
+    def test_about_figure_is_progressive_and_loads_no_third_party_script(self):
+        page = parse_page("index.html")
+        scenes = [attrs for attrs in page.tags("canvas") if "data-scene" in attrs]
+        self.assertEqual(len(scenes), 1)
+        self.assertIn("hidden", scenes[0], "The canvas stays hidden until the scene can draw")
+        self.assertEqual(scenes[0].get("aria-hidden"), "true")
+        for filename in ALL_PAGES:
+            for attrs in parse_page(filename).tags("script"):
+                self.assertFalse(attrs.get("src", "").startswith(("http", "//")), "Scripts must be served from this site")
+
     def test_about_includes_experience(self):
         page = parse_page("index.html")
         self.assertIn("experience", page.ids)
@@ -199,7 +213,7 @@ class SiteContractTests(unittest.TestCase):
         text = parse_page("projects.html").visible_text
         for project in ("agent trust", "openmls-qrand", "curso de criptografía post-cuántica", "qaoa portfolio", "pqc auth api"):
             self.assertIn(project, text, f"Work must feature {project!r}")
-        for excluded in ("quside-curand", "entropy observatory", "codex inspector", "galaxyclassifier", "rust-hoex", "qkd-kem-bench"):
+        for excluded in ("cuda", "a predictable darkness", "dasobral/agent-trust", "quside-curand", "entropy observatory", "codex inspector", "galaxyclassifier", "rust-hoex", "qkd-kem-bench"):
             self.assertNotIn(excluded, all_text(), f"Site must not feature {excluded!r}")
 
     def test_experience_covers_every_role_and_degree(self):

@@ -21,6 +21,8 @@ The site has three pages, reached from tabs in the header: About, Work and Resea
 - `404.html` — error page with root-anchored assets for nested URLs
 - `assets/css/styles.css` — the visual system: preprint typography, light and dark themes
 - `assets/js/main.js` — progressive enhancement: theme switch, in-page tabs, footer year
+- `assets/js/figure.js` — the 3D scene in Fig. 0 on About (three.js), loaded only by `index.html`
+- `assets/js/vendor/` — three.js 0.187.0, minified and vendored with its MIT licence; `three.module.min.js` imports `three.core.js`
 - `assets/icons/favicon.svg` — favicon
 - `tests/test_site.py` — standard-library content and structure contract
 
@@ -28,7 +30,9 @@ The header and footer are duplicated on every page, so update each copy when you
 
 ## Design
 
-The page is set like a physics preprint: a serif text face (Palatino family, system fonts only), numbered sections, figures with captions, and a numbered reference list that the text cites. Code and metadata use a monospace face. One accent color, used like a reviewer's red pen. The theme follows the browser's `prefers-color-scheme` until the visitor uses the header switch. The choice is then saved in `localStorage` and applied by a one-line inline script in `<head>` before first paint, so pages don't flash. Without JavaScript the switch stays hidden and the browser setting wins.
+The page is set like a physics preprint: a serif text face (Palatino family, system fonts only), numbered sections, figures with captions, and a numbered reference list that the text cites. Code and metadata use a monospace face. One accent color, used like a reviewer's red pen. The light theme is the default, whatever the browser's colour scheme; the header switch turns on the dark one. The choice is then saved in `localStorage` and applied by a one-line inline script in `<head>` before first paint, so pages don't flash. Without JavaScript the switch stays hidden and the page stays light.
+
+Fig. 0 on About opens with a three.js scene: the gravitational potential Ψ as a grid surface, with galaxies gathered in its wells. It takes its colours from the CSS variables, so it follows the theme. It is decorative (`aria-hidden`); the equation and caption stay as text. The canvas is hidden until the scene can draw, so without JavaScript or WebGL the figure is simply the two text panels. Under `prefers-reduced-motion` it draws one still frame. Module scripts need HTTP, so use the local server rather than opening the file directly.
 
 ## Verify
 
@@ -46,4 +50,4 @@ Also check narrow (360 px) and 1440 × 900 viewports, both color schemes, arrow-
 - Each project states its boundary, meaning what it does not prove.
 - References are numbered [1]–[11]. Security papers come first. When you add one, renumber the list and every citation, and update the test.
 - No impact metrics, employment details or scientific claims without a public source. No employer-internal projects.
-- There are no analytics, cookies or third-party scripts.
+- There are no analytics, cookies or third-party requests. three.js is served from this repository, not a CDN.

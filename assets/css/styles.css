@@ -1,7 +1,8 @@
 /* Daniel Sobral Blanco — set like a physics preprint, annotated like a code review.
    System fonts only; no external assets. */
+@view-transition { navigation: auto; }
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --paper: #f5f2ea;
   --panel: #ece7db;
   --ink: #1b1a17;
@@ -15,20 +16,6 @@
   --mono: ui-monospace, 'SF Mono', 'JetBrains Mono', 'Cascadia Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace;
   --measure: 66ch;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --paper: #131312;
-    --panel: #1c1b19;
-    --ink: #ebe6db;
-    --muted: #a9a294;
-    --faint: #7d776c;
-    --rule: #34322d;
-    --accent: #f0825a;
-    --accent-soft: rgb(240 130 90 / 10%);
-    --ok: #7fc4a0;
-  }
-}
-:root[data-theme='light'] { color-scheme: light; }
 :root[data-theme='dark'] {
   color-scheme: dark;
   --paper: #131312;
@@ -52,7 +39,8 @@ a { color: inherit; text-decoration-color: var(--accent); text-decoration-thickn
 a:hover { color: var(--accent); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
 h1, h2, h3 { margin: 0; font-weight: 400; line-height: 1.12; text-wrap: balance; }
-p { margin: 0 0 1rem; }
+p { margin: 0 0 1rem; text-wrap: pretty; }
+a, button, .layer { transition: color .15s ease, background-color .15s ease, border-color .15s ease; }
 code, pre { font-family: var(--mono); font-size: .8em; }
 :not(pre) > code { padding: .05em .3em; background: var(--panel); border-radius: 3px; }
 .container { width: min(1120px, calc(100% - 32px)); margin-inline: auto; }
@@ -85,17 +73,19 @@ code, pre { font-family: var(--mono); font-size: .8em; }
 .text-link::after { content: ' ↗'; color: var(--accent); }
 .ref { font-size: .62em; line-height: 0; margin-left: .1em; font-family: var(--mono); }
 .ref a { text-decoration: none; color: var(--accent); }
-.page { padding-block: 2rem 1.75rem; }
+.page { padding-block: 2rem 2rem; }
 
 /* About */
-.hero { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 2rem 4rem; align-items: start; }
+.hero { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 2.5rem 4rem; align-items: center; }
 .kicker { margin-bottom: .9rem; }
-.hero h1 { font-size: clamp(2.5rem, 4.6vw, 3.7rem); letter-spacing: -.025em; line-height: 1.04; max-width: 15ch; }
+.hero h1 { font-size: clamp(2.6rem, 4.8vw, 3.9rem); letter-spacing: -.03em; line-height: 1.03; max-width: 16ch; }
 .hero h1 em { color: var(--accent); }
 .lede { margin-top: 1.3rem; max-width: 58ch; font-size: 1.14rem; color: var(--muted); }
 .lede strong { color: var(--ink); font-weight: 400; }
-.exhibit { margin: .4rem 0 0; border: 1px solid var(--rule); background: var(--panel); }
-.exhibit-panel { padding: 1.2rem 1.3rem; }
+.exhibit { margin: 0; border: 1px solid var(--rule); background: var(--panel); }
+.exhibit-scene { display: block; width: 100%; aspect-ratio: 16 / 9; background: var(--paper); border-bottom: 1px solid var(--rule); }
+.exhibit-scene[hidden] { display: none; }
+.exhibit-panel { padding: 1rem 1.3rem; }
 .exhibit-panel + .exhibit-panel { border-top: 1px dashed var(--rule); }
 .exhibit-label { margin-bottom: .8rem; }
 .equation, .facts-value, .venue, .when, .venue-line { font-variant-numeric: lining-nums; }
@@ -106,7 +96,7 @@ code, pre { font-family: var(--mono); font-size: .8em; }
 .exhibit-code .c { color: var(--faint); }
 .exhibit figcaption, .stack-figure figcaption { font-size: .85rem; font-style: italic; color: var(--muted); }
 .exhibit figcaption { padding: .7rem 1.3rem; border-top: 1px solid var(--rule); background: var(--paper); }
-.facts { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 1rem; border-block: 1px solid var(--rule); }
+.facts { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); margin-top: .5rem; border-block: 1px solid var(--rule); }
 .facts a { display: flex; flex-direction: column; gap: .3rem; padding: .8rem 1.2rem; text-decoration: none; }
 .facts a + a { border-left: 1px solid var(--rule); }
 .facts a:hover { background: var(--accent-soft); color: var(--ink); }
@@ -118,7 +108,7 @@ code, pre { font-family: var(--mono); font-size: .8em; }
 .page-head, .section-head { display: grid; grid-template-columns: 4rem minmax(0, 1fr); column-gap: 1rem; margin-bottom: 1.5rem; }
 .section-num { margin: .55rem 0 0; color: var(--accent); }
 .page-head h1, .section-head h2 { font-size: clamp(2.1rem, 3.6vw, 2.8rem); letter-spacing: -.02em; }
-.about-section { margin-top: 3rem; padding-top: 2.5rem; border-top: 1px solid var(--rule); scroll-margin-top: 4rem; }
+.about-section { margin-top: 4rem; padding-top: 3rem; border-top: 1px solid var(--rule); scroll-margin-top: 4rem; }
 .section-intro { grid-column: 2; margin: .9rem 0 0; max-width: var(--measure); color: var(--muted); }
 
 /* Stack (Fig. 1), the first tab on Work */
@@ -151,6 +141,8 @@ code, pre { font-family: var(--mono); font-size: .8em; }
 .tab-panel + .tab-panel { margin-top: 2.5rem; padding-top: 2.5rem; border-top: 1px solid var(--rule); }
 .js-tabs .tab-panel + .tab-panel { margin-top: 0; padding-top: 0; border-top: 0; }
 .tab-panel[hidden] { display: none; }
+.js-tabs .tab-panel { animation: panel-in .28s ease both; }
+@keyframes panel-in { from { opacity: 0; transform: translateY(6px); } }
 .tab-panel:focus-visible { outline-offset: 8px; }
 .tabs.is-row { grid-template-columns: minmax(0, 1fr); }
 .is-row .tab-list { position: static; flex-direction: row; flex-wrap: wrap; border-left: 0; border-bottom: 1px solid var(--rule); margin-bottom: 1.8rem; }
@@ -263,6 +255,10 @@ code, pre { font-family: var(--mono); font-size: .8em; }
   .timeline li { grid-template-columns: 1fr; gap: .2rem; }
   .tab-panel.cv-side:not([hidden]) { grid-template-columns: 1fr; }
   .equation { font-size: .98rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  @view-transition { navigation: none; }
 }
 @media print {
   .site-header, .skip-link, .tab-list { display: none; }

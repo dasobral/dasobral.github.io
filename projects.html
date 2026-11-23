@@ -10,8 +10,7 @@
   <meta property="og:type" content="profile">
   <meta property="og:title" content="Work — Daniel Sobral Blanco">
   <meta property="og:description" content="Daniel Sobral Blanco’s work across the four layers of a secure channel, from QRNG entropy to agent authority: Agent Trust, hybrid QKD for TLS and IPsec, openmls-qrand, and a post-quantum cryptography course.">
-  <meta name="theme-color" content="#f5f2ea" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#131312" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f5f2ea">
   <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/styles.css">
   <script src="assets/js/main.js" defer></script>
@@ -33,7 +32,7 @@
     <header class="page-head">
       <p class="section-num">§1</p>
       <h1 id="work-title">Work</h1>
-      <p class="section-intro">A secure channel rests on four layers; a failure in one is invisible from the layer above. I have shipped or published work at each, and every entry says what it proves and what it doesn’t.</p>
+      <p class="section-intro">A secure channel rests on four layers, and a failure in one is hard to see from the layer above. I have worked on each of them. Every entry says what it shows and where it stops.</p>
     </header>
 
     <div class="tabs" data-tabs>
@@ -43,7 +42,7 @@
         <a href="#qkd-kem" data-tab>Hybrid QKD for TLS &amp; IPsec<small>C · 2025</small></a>
         <a href="#openmls-qrand" data-tab>openmls-qrand<small>Rust · 2026</small></a>
         <a href="#pqc-course" data-tab>PQC course<small>Teaching · 2026</small></a>
-        <a href="#more" data-tab>More projects<small>5 smaller</small></a>
+        <a href="#more" data-tab>More projects<small>4 smaller</small></a>
       </nav>
 
       <section class="tab-panel stack-panel" id="stack" aria-labelledby="stack-title">
@@ -53,7 +52,7 @@
             <li class="layer">
               <div class="layer-name"><span class="layer-index">4</span><h3>Authority</h3><p>Is this agent actually allowed to do this?</p></div>
               <p class="layer-work">Cryptographic principals for software agents, attenuated delegation, revocation, and invocation provenance, so a privileged intermediary can’t launder rights.</p>
-              <ul class="evidence"><li><a href="#agent-trust">Agent Trust</a></li><li><a href="https://github.com/dasobral/agent-trust" target="_blank" rel="noopener noreferrer">Rust · OpenMLS</a></li></ul>
+              <ul class="evidence"><li><a href="#agent-trust">Agent Trust</a></li><li>Rust · OpenMLS</li></ul>
             </li>
             <li class="layer">
               <div class="layer-name"><span class="layer-index">3</span><h3>Protocols</h3><p>Can quantum-safe keys enter real protocols?</p></div>
@@ -67,7 +66,7 @@
             </li>
             <li class="layer">
               <div class="layer-name"><span class="layer-index">1</span><h3>Entropy</h3><p>Is the randomness real, and what if it stops?</p></div>
-              <p class="layer-work">Quantum random number generation at Quside: entropy infrastructure, CUDA integration, cryptographic applications. A fail-closed QRNG provider for OpenMLS.</p>
+              <p class="layer-work">Quantum random number generation at Quside: entropy infrastructure and cryptographic applications. A fail-closed QRNG provider for OpenMLS.</p>
               <ul class="evidence"><li><a href="#openmls-qrand">openmls-qrand</a></li><li><a href="index.html#experience">Quside</a></li></ul>
             </li>
           </ol>
@@ -76,14 +75,13 @@
       </section>
 
       <article class="tab-panel case" id="agent-trust" aria-labelledby="agent-trust-title">
-        <p class="case-meta">2026 · Rust, Python · OpenMLS, SQLite</p>
+        <p class="case-meta">2026 · Rust, Python · OpenMLS, SQLite · private repository</p>
         <h2 id="agent-trust-title">Agent Trust</h2>
         <p class="case-tagline">Authority for AI agents that can be checked, not assumed.</p>
         <p>When an agent acts for a user through other agents, ordinary authorization and group membership drift apart. Agent Trust is a laboratory that binds them: a durable kernel orders policy, delegation, release and revocation; a real OpenMLS adapter binds group admission to signed certificates; and an independent Python oracle replays every trace without importing the code it checks.</p>
 <pre class="snippet" aria-label="Confused-deputy rule"><code>child(read) → parent(read,write) → WRITE   <span class="deny">DENY</span>
 parent(read,write) → WRITE                <span class="allow">ALLOW</span></code></pre>
         <p class="boundary"><span>Boundary</span> Research software. The verifier fails closed, and it still reports <code>full_lap_mls = false</code> because full coupling to MLS isn’t proven yet.</p>
-        <p class="case-links"><a href="https://github.com/dasobral/agent-trust" target="_blank" rel="noopener noreferrer">Source on GitHub ↗</a></p>
       </article>
 
       <article class="tab-panel case" id="qkd-kem" aria-labelledby="qkd-kem-title">
@@ -120,7 +118,6 @@ parent(read,write) → WRITE                <span class="allow">ALLOW</span></co
           <li><strong>PQC Auth API</strong><span>Reference ML-DSA challenge–response enrollment and login.</span></li>
           <li><a href="https://github.com/dasobral/skills" target="_blank" rel="noopener noreferrer">Portable Skills</a><span>One source of agent skills, adapted for several coding agents.</span></li>
           <li><a href="https://github.com/dasobral/astrobiases_multipops" target="_blank" rel="noopener noreferrer">astrobiases_multipops</a><span>Research code behind paper [4]: galaxy-correlation multipoles and Fisher forecasts.</span></li>
-          <li><strong>A Predictable Darkness</strong><span>Reconstructing total solar eclipses over El Bierzo, with Delta-T uncertainty.</span></li>
         </ul>
       </article>
     </div>
