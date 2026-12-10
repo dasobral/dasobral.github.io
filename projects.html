@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Work — Daniel Sobral Blanco</title>
   <script>try { const theme = localStorage.getItem('theme'); if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme; } catch (error) {}</script>
-  <meta name="description" content="Daniel Sobral Blanco’s work across the four layers of a secure channel, from QRNG entropy to agent authority: Agent Trust, hybrid QKD for TLS and IPsec, openmls-qrand, and a post-quantum cryptography course.">
+  <meta name="description" content="Daniel Sobral Blanco’s work across quantum-safe security, autonomous authority, and scientific computing: Agent Trust, hybrid QKD for TLS and IPsec, openmls-qrand, QAOA Portfolio, astrobiases_multipops, and GalaxyClassifier.">
   <meta name="author" content="Daniel Sobral Blanco">
   <meta property="og:type" content="profile">
   <meta property="og:title" content="Work — Daniel Sobral Blanco">
-  <meta property="og:description" content="Daniel Sobral Blanco’s work across the four layers of a secure channel, from QRNG entropy to agent authority: Agent Trust, hybrid QKD for TLS and IPsec, openmls-qrand, and a post-quantum cryptography course.">
+  <meta property="og:description" content="Daniel Sobral Blanco’s work across quantum-safe security, autonomous authority, and scientific computing: Agent Trust, hybrid QKD for TLS and IPsec, openmls-qrand, QAOA Portfolio, astrobiases_multipops, and GalaxyClassifier.">
   <meta name="theme-color" content="#f5f2ea">
   <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/styles.css">
@@ -38,11 +38,13 @@
     <div class="tabs" data-tabs>
       <nav class="tab-list" aria-label="Projects">
         <a href="#stack" data-tab>The stack<small>Fig. 1 · 4 layers</small></a>
-        <a href="#agent-trust" data-tab>Agent Trust<small>Rust · 2026</small></a>
+        <a href="#agent-trust" data-tab>Agent Trust<small>Rust · Coq · Z3</small></a>
         <a href="#qkd-kem" data-tab>Hybrid QKD for TLS &amp; IPsec<small>C · 2025</small></a>
         <a href="#openmls-qrand" data-tab>openmls-qrand<small>Rust · 2026</small></a>
-        <a href="#pqc-course" data-tab>PQC course<small>Teaching · 2026</small></a>
-        <a href="#more" data-tab>More projects<small>6 repos</small></a>
+        <a href="#qaoa-portfolio" data-tab>QAOA Portfolio<small>Rust · PennyLane</small></a>
+        <a href="#astrobiases" data-tab>astrobiases_multipops<small>Python · JCAP 2024</small></a>
+        <a href="#galaxy-classifier" data-tab>GalaxyClassifier<small>Python · CNN</small></a>
+        <a href="#more" data-tab>More projects<small>7 repos</small></a>
       </nav>
 
       <section class="tab-panel stack-panel" id="stack" aria-labelledby="stack-title">
@@ -62,7 +64,7 @@
             <li class="layer">
               <div class="layer-name"><span class="layer-index">2</span><h3>Keys</h3><p>Where do keys come from, and who can see them?</p></div>
               <p class="layer-work">C++ control-plane and key-management software for a GEO-satellite QKD system at Indra. ETSI GS QKD 004 / 014, key relay with post-quantum encapsulation, ML-KEM and ML-DSA.</p>
-              <ul class="evidence"><li><a href="research.html#ref-2">Onion-routed key relay</a></li><li><a href="#pqc-course">PQC course</a></li></ul>
+              <ul class="evidence"><li><a href="research.html#ref-2">Onion-routed key relay</a></li><li><a href="outreach.html#pqc-outreach">PQC course</a></li></ul>
             </li>
             <li class="layer">
               <div class="layer-name"><span class="layer-index">1</span><h3>Entropy</h3><p>Is the randomness real, and what if it stops?</p></div>
@@ -103,12 +105,31 @@ parent(read,write) → WRITE                <span class="allow">ALLOW</span></co
         <p class="case-links"><a href="https://github.com/dasobral/openmls-qrand" target="_blank" rel="noopener noreferrer">Source on GitHub ↗</a></p>
       </article>
 
-      <article class="tab-panel case" id="pqc-course" aria-labelledby="pqc-title">
-        <p class="case-meta">2026 · Spanish · open source</p>
-        <h2 id="pqc-title">Curso de Criptografía Post-Cuántica</h2>
-        <p class="case-tagline">The post-quantum migration, explained to the people who will do it.</p>
-        <p>A free 16-hour course: six topics from Shor’s algorithm to ML-KEM, ML-DSA, SLH-DSA, hybrid TLS and QKD. It includes five in-browser demos and five hands-on labs with liboqs, OpenSSL 3.5 and Qiskit, written in Spanish for engineers who need to migrate real systems.</p>
-        <p class="case-links"><a href="https://dasobral.github.io/curso-pqc/" target="_blank" rel="noopener noreferrer" hreflang="es">Open the course ↗</a><a href="https://github.com/dasobral/curso-pqc" target="_blank" rel="noopener noreferrer">Source ↗</a></p>
+      <article class="tab-panel case" id="qaoa-portfolio" aria-labelledby="qaoa-title">
+        <p class="case-meta">Rust, Python · QUBO, PennyLane · open source</p>
+        <h2 id="qaoa-title">QAOA Portfolio</h2>
+        <p class="case-tagline">Testing variational quantum optimization against exact classical baselines.</p>
+        <p>Portfolio selection formulated as a Quadratic Unconstrained Binary Optimization (QUBO) problem: a fast Rust core builds and evaluates the objective, while PennyLane runs Quantum Approximate Optimization Algorithm (QAOA) circuits so variational solutions can be compared directly against classical solvers on identical instances.</p>
+        <p class="boundary"><span>Boundary</span> Small scale simulation and benchmarking laboratory, not a claim of quantum advantage or a production financial optimizer.</p>
+        <p class="case-links"><a class="text-link" href="https://github.com/dasobral/qaoa-portfolio" target="_blank" rel="noopener noreferrer">Source on GitHub</a></p>
+      </article>
+
+      <article class="tab-panel case" id="astrobiases" aria-labelledby="astro-title">
+        <p class="case-meta">2024 · Python · JCAP 12 (2024) 029 · open source</p>
+        <h2 id="astro-title">astrobiases_multipops</h2>
+        <p class="case-tagline">Measuring astrophysical galaxy properties with relativistic dipole effects.</p>
+        <p>Research software accompanying paper [4] on multi-population galaxy surveys. It computes relativistic galaxy-correlation multipoles and runs Fisher matrix forecasts to quantify how well upcoming large-scale structure surveys can jointly constrain galaxy bias, magnification bias, evolution bias, and relativistic signatures.</p>
+        <p class="boundary"><span>Boundary</span> Research forecasting code built on linear perturbation theory and idealized survey specifications; reproduces the results of paper [4].</p>
+        <p class="case-links"><a class="text-link" href="https://github.com/dasobral/astrobiases_multipops" target="_blank" rel="noopener noreferrer">Source on GitHub</a><a href="research.html#ref-4">Paper [4] →</a></p>
+      </article>
+
+      <article class="tab-panel case" id="galaxy-classifier" aria-labelledby="galaxy-title">
+        <p class="case-meta">Python · Convolutional neural networks · open source</p>
+        <h2 id="galaxy-title">GalaxyClassifier</h2>
+        <p class="case-tagline">Lightweight CNN training framework for galaxy morphology classification.</p>
+        <p>A clean, modular machine learning framework for training and evaluating convolutional neural network architectures on astronomical images, separating galaxy populations by morphological features such as spiral, elliptical, and irregular structures.</p>
+        <p class="boundary"><span>Boundary</span> Compact research and experimentation framework for morphology benchmarks, not a full survey reduction pipeline.</p>
+        <p class="case-links"><a class="text-link" href="https://github.com/dasobral/GalaxyClassifier" target="_blank" rel="noopener noreferrer">Source on GitHub</a></p>
       </article>
 
       <article class="tab-panel case" id="more" aria-labelledby="more-title">
@@ -116,9 +137,10 @@ parent(read,write) → WRITE                <span class="allow">ALLOW</span></co
         <h2 id="more-title">More projects</h2>
         <ul class="also">
           <li><a href="https://github.com/dasobral/skills" target="_blank" rel="noopener noreferrer">Portable Skills</a><span>Reusable agent skills, hooks, rules and plugins shared across Cursor, Claude Code and Codex.</span></li>
-          <li><a href="https://github.com/dasobral/astrobiases_multipops" target="_blank" rel="noopener noreferrer">astrobiases_multipops</a><span>Research code behind paper [4]: galaxy-correlation multipoles and Fisher forecasts for multi-population surveys.</span></li>
-          <li><a href="https://github.com/dasobral/qaoa-portfolio" target="_blank" rel="noopener noreferrer">QAOA Portfolio</a><span>Rust QUBO core and PennyLane QAOA, benchmarked against classical baselines.</span></li>
-          <li><a href="https://github.com/dasobral/qc-notebooks" target="_blank" rel="noopener noreferrer">qc-notebooks</a><span>Introductory Qiskit notebooks covering quantum circuits and foundational algorithms.</span></li>
+          <li><a href="https://github.com/qursa-uc3m/qkd-etsi-api-c-wrapper" target="_blank" rel="noopener noreferrer">qkd-etsi-api-c-wrapper</a><span>C wrapper unifying ETSI GS QKD 004 and 014 clients for integration into standard network protocols (QURSA UC3M).</span></li>
+          <li><a href="https://github.com/qursa-uc3m/qkd-kem-bench" target="_blank" rel="noopener noreferrer">qkd-kem-bench</a><span>Reproducible handshake benchmarking suite for hybrid QKD and post-quantum OpenSSL providers (QURSA UC3M).</span></li>
+          <li><a href="https://github.com/dasobral/qc-notebooks" target="_blank" rel="noopener noreferrer">qc-notebooks</a><span>Introductory Qiskit notebooks covering quantum circuits and foundational quantum algorithms.</span></li>
+          <li><a href="https://github.com/dasobral/rust-hoex" target="_blank" rel="noopener noreferrer">rust-hoex</a><span>Hands-on Rust systems programming exercises and concise code patterns.</span></li>
           <li><a href="https://github.com/dasobral/dasobral.github.io" target="_blank" rel="noopener noreferrer">dasobral.github.io</a><span>This zero-build static preprint site: Three.js potential scene, interactive protocol simulator, and contract test suite.</span></li>
           <li><strong>PQC Auth API (private reference)</strong><span>Reference ML-DSA challenge–response enrollment and login with explicit threat-model boundaries.</span></li>
         </ul>

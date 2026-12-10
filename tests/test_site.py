@@ -213,9 +213,9 @@ class SiteContractTests(unittest.TestCase):
 
     def test_work_features_the_selected_projects(self):
         text = parse_page("projects.html").visible_text
-        for project in ("agent trust", "openmls-qrand", "curso de criptografía post-cuántica", "qaoa portfolio", "pqc auth api"):
+        for project in ("agent trust", "openmls-qrand", "qaoa portfolio", "astrobiases_multipops", "galaxyclassifier", "pqc auth api"):
             self.assertIn(project, text, f"Work must feature {project!r}")
-        for excluded in ("cuda", "a predictable darkness", "dasobral/agent-trust", "quside-curand", "entropy observatory", "codex inspector", "galaxyclassifier", "rust-hoex", "qkd-kem-bench"):
+        for excluded in ("cuda", "a predictable darkness", "dasobral/agent-trust", "quside-curand", "entropy observatory", "codex inspector"):
             self.assertNotIn(excluded, all_text(), f"Site must not feature {excluded!r}")
 
     def test_experience_covers_every_role_and_degree(self):
@@ -302,6 +302,7 @@ class SiteContractTests(unittest.TestCase):
         self.assertIn("agent trust", page.visible_text)
         self.assertIn("ratchet trees", page.visible_text)
         self.assertIn("read concordance", page.visible_text)
+        self.assertIn("curso de criptografía post-cuántica", page.visible_text)
         self.assertIn("below the abstraction", page.visible_text)
         self.assertIn("assets/js/agent-trust-demo.js", [attrs.get("src", "") for attrs in page.tags("script")])
 
