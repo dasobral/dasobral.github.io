@@ -36,9 +36,9 @@
   }
 
   const groups = [...document.querySelectorAll('[data-tabs]')].map((group) => {
-    const tabs = [...group.querySelectorAll('[data-tab]')];
+    const list = group.querySelector(':scope > .tab-list');
+    const tabs = [...list.querySelectorAll(':scope > [data-tab]')];
     const panels = tabs.map((tab) => document.getElementById(tab.hash.slice(1)));
-    const list = group.querySelector('.tab-list');
     list.setAttribute('role', 'tablist');
 
     tabs.forEach((tab, index) => {

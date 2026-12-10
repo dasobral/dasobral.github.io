@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Outreach — Daniel Sobral Blanco</title>
+  <script>try { const theme = localStorage.getItem('theme'); if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme; } catch (error) {}</script>
+  <meta name="description" content="Public outreach and interactive models by Daniel Sobral Blanco: plain language overview and five stage interactive protocol simulator for Agent Trust, ratchet trees, and autonomous encrypted systems.">
+  <meta name="author" content="Daniel Sobral Blanco">
+  <meta property="og:type" content="profile">
+  <meta property="og:title" content="Outreach — Daniel Sobral Blanco">
+  <meta property="og:description" content="Public outreach and interactive models by Daniel Sobral Blanco: plain language overview and five stage interactive protocol simulator for Agent Trust, ratchet trees, and autonomous encrypted systems.">
+  <meta name="theme-color" content="#f5f2ea">
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/demo.css">
+  <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/agent-trust-demo.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="Daniel Sobral Blanco — home">dsb<span aria-hidden="true">.</span></a>
+      <nav class="site-nav" aria-label="Primary navigation"><a href="index.html">About</a><a href="projects.html">Work</a><a href="research.html">Research</a><a href="outreach.html" aria-current="page">Outreach</a></nav>
+      <div class="header-tools">
+        <button class="theme-toggle" type="button" hidden><span class="theme-icon" aria-hidden="true"></span><span class="theme-label">Theme</span></button>
+        <a class="header-mail" href="mailto:dasobral93@gmail.com">Email</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container page">
+    <header class="page-head">
+      <p class="section-num">§3</p>
+      <h1 id="outreach-title">Outreach</h1>
+      <p class="section-intro">Plain language explanations and interactive models of the protocols I work on, looking one layer below the usual architecture diagram.</p>
+    </header>
+
+    <div class="tabs is-row outreach-tabs" data-tabs>
+      <nav class="tab-list" aria-label="Outreach projects">
+        <a href="#agent-trust" data-tab>Agent Trust<small>2026 · protocol</small></a>
+        <a href="#pqc-outreach" data-tab>PQC Course<small>16 h · Spanish</small></a>
+        <a href="#substack-outreach" data-tab>Below the Abstraction<small>Substack · writing</small></a>
+      </nav>
+
+      <section class="tab-panel outreach-project" id="agent-trust" aria-labelledby="at-project-title">
+        <h2 id="at-project-title" class="panel-title">Agent Trust</h2>
+
+        <div class="tabs is-row outreach-subtabs" data-tabs>
+          <nav class="tab-list" aria-label="Agent Trust views">
+            <a href="#agent-trust-summary" data-tab>Summary<small>Public note</small></a>
+            <a href="#agent-trust-sketch" data-tab>Sketch<small>Formal results</small></a>
+            <a href="#agent-trust-model" data-tab>Model<small>5 stages · interactive</small></a>
+          </nav>
+
+          <!-- SUBTAB 1: EXPANDED PUBLIC SUMMARY -->
+          <article class="tab-panel case outreach-summary" id="agent-trust-summary" aria-labelledby="at-summary-title">
+            <p class="case-meta">Agent Trust · Public note · 2026</p>
+            <h2 id="at-summary-title">Two clocks, ratchet trees, and why revoking access is harder than it looks</h2>
+            <p class="case-tagline">How to keep an access control service and an encrypted group channel honest together across autonomous systems that must adapt automatically, from AI agents to field fleets and ephemeral services.</p>
+
+            <p>On a whiteboard, securing a group of autonomous systems looks easy: put an <strong>access control service</strong> in front of an <strong>encrypted group channel</strong>, and click revoke when a participant should lose access. Look one layer below that drawing and the seam breaks.</p>
+
+            <p>AI agent workflows are a natural starting point, yet the same problem appears in any autonomous system that must adapt membership and permissions automatically without a human reconfiguring keys by hand: drone and robotics fleets sharing telemetry, field sensor networks on intermittent links, ephemeral cloud microservices and build runners rotating across customer projects, or remote industrial and satellite edge nodes.</p>
+
+            <p>Suppose three participants, Alice, Bob, and Carol, share an encrypted workspace. At 10:00, an automated policy revokes Alice's access; from that second on, the permission service reports that Alice is blocked. At 10:02, Bob encrypts a confidential report and sends it to the group. Alice reads it anyway. Nobody broke a cipher, and nobody bypassed the permission server. Both components obeyed their own rules, yet the gap between two separate clocks leaked the message.</p>
+
+            <h3>Two clocks and one shared checkpoint</h3>
+            <p>A permission ledger ticks forward on its own clock every time someone grants, changes, or revokes access. An encrypted group ticks forward on a second clock every time members rotate their shared key. Between a revocation on the first clock and a key rotation on the second, any fresh message uses an old key that the revoked member still holds. Until both sides share one checkpoint, saying "Alice cannot read messages sent after revocation" has no exact meaning.</p>
+
+            <p>Agent Trust anchors every cleared message to one exact permission checkpoint: anyone who can decrypt a message must still be allowed to read it at the moment it was cleared for release. Two hard limits hold before any code is written: a release service that ignores who holds the current group key can always be forced to leak, and an offline sender disconnected from the ledger cannot enforce live revocations.</p>
+
+            <h3>Ratchet trees and the four rules</h3>
+            <p>Underneath the encrypted channel sits a <strong>ratchet tree</strong> (the key tree of Messaging Layer Security, RFC 9420). Active members sit at the leaves of a binary tree of keys and combine secrets upward to one root key. Removing Alice erases her leaf and replaces only the single direct branch from the updater to the root: roughly 10 key updates in a group of 1,000 agents, with forward protection for past epochs and recovery for future ones. What the tree cannot know on its own is that an external policy just revoked Alice.</p>
+
+            <p>Four rules weld the ledger and the ratchet tree together for online operation:</p>
+            <ul class="outreach-list">
+              <li><strong>Close the gate on revocation:</strong> the instant a policy change removes a current member's read right, the ledger locks a release gate atomically so no fresh message leaves under the old key.</li>
+              <li><strong>Repair the tree before reopening:</strong> a member removes unauthorized leaves, rotates the direct branch to a fresh root key, and proves the updated roster matches current policy before the gate unlocks.</li>
+              <li><strong>Stamp cleared messages with a hidden salt:</strong> each cleared release carries a signed stamp tied to that exact checkpoint, with a secret random value encrypted inside the message so outsiders cannot guess short plaintexts against the public stamp.</li>
+              <li><strong>Spend write permissions once:</strong> writes, admissions, and administrative actions are checked and marked spent atomically so old approvals cannot be replayed.</li>
+            </ul>
+
+            <p>With those rules in place, read safety splits cleanly into two independent layers: a pure logic guarantee that nobody unauthorized sits in the tree while the gate is open (proved by induction and checked mechanically by unbounded SMT and Coq 8.18 proofs), plus standard group key encryption from the ratchet tree itself.</p>
+
+            <h3>Three surprises from formal testing</h3>
+            <ul class="outreach-list">
+              <li><strong>Plain fingerprints leak short messages:</strong> an early release stamp carried an unsalted hash of the message, letting an attacker check guesses such as "YES" or "NO" offline without touching MLS. Encrypting a random salt inside the message closed the hole.</li>
+              <li><strong>Moving an agent across teams leaves the old door open:</strong> under one shared ledger, reassigning Alice from Project Alpha to Project Beta keeps her general read grant active while removing her right to Alpha. Every policy event must lock every affected group atomically, and separate confidentiality zones require separate ratchet trees rather than keys derived from one shared root.</li>
+              <li><strong>End to end encryption blinds the central controller:</strong> a sequencer can verify the public format of a key update, yet it cannot open encrypted path secrets to check whether honest members can actually decrypt them. Recoverable updates therefore stay pending while continuing administrators keep the last working parent key, opening only once every continuing administrator confirms decryption and replacing cleanly if an update is broken.</li>
+            </ul>
+
+            <h3>Offline nodes and quantum attackers</h3>
+            <p>When a remote sensor, drone, or disconnected agent goes offline, two honest contracts replace live clearance: <strong>timed tickets (leases)</strong> that cap stale encryption strictly below the ticket duration, or <strong>passing signed snapshots (causal views)</strong> on honest peer messages so exclusion takes effect the moment any honest update arrives, with no clocks needed. Filtering stale messages at honest receivers cannot restore confidentiality once a stale key encrypts the message on the wire.</p>
+
+            <p>For quantum attackers, replacing classical ciphers with post quantum algorithms is not enough by itself: classical ratchet tree proofs inspect recorded hash query logs, which do not exist when a quantum adversary queries hash functions in superposition. Replacing full query inspection with a gentle yes or no detector proves the core key tree game in the quantum random oracle model with a single square root loss, while isolating cleanly the remaining assumptions needed to lift full MLS key schedules.</p>
+
+            <p class="boundary"><span>Boundary</span> State the assumption, and do not rely on what you cannot check. These proofs cover the protocol design and its transition rules, not compiled software binaries directly. Online safety requires a trustworthy permission ledger with a secret signing key; preventing reuse of retired branch identifiers rests on bounded finite state checks rather than an unbounded proof; and the full quantum MLS lift remains explicitly conditional on stated modeling assumptions.</p>
+
+            <p class="case-links">
+              <a href="#agent-trust-sketch">Read formal sketch →</a>
+              <a href="#agent-trust-model">Open interactive model →</a>
+              <a href="projects.html#agent-trust">Project notes on Work →</a>
+              <a class="text-link" href="https://belowtheabstraction.substack.com/" target="_blank" rel="noopener noreferrer">Below the Abstraction</a>
+            </p>
+          </article>
+
+          <!-- SUBTAB 2: COMPRESSED MATHEMATICAL SKETCH -->
+          <article class="tab-panel case outreach-summary outreach-sketch" id="agent-trust-sketch" aria-labelledby="at-sketch-title">
+            <p class="case-meta">Agent Trust · Compressed mathematical sketch · 2026</p>
+            <h2 id="at-sketch-title">Formal results at a glance</h2>
+            <p class="case-tagline">The shortest self consistent statement of the definitions, bounds, and theorems behind the plain language summary, in the order they build on one another.</p>
+
+            <h3>1. Two clocks, one cut, and concordance</h3>
+            <p>A linearizable authorization ledger advances along policy revisions <em>v</em> = 0, 1, 2, … with live fact set <em>L<sub>v</sub></em>. A finite justification <em>J</em> authorizes an action <em>α</em> under locality when <em>J</em> ⊆ <em>L<sub>v</sub></em> and Scope(<em>J</em>, <em>α</em>) holds. The authorized readers of group <em>g</em> at revision <em>v</em> are Rd<sub><em>v</em></sub>(<em>g</em>). Independently, an MLS ratchet tree advances along epochs <em>e</em> = 0, 1, 2, … with member roster <em>M<sub>e</sub></em> and epoch secret <em>k<sub>e</sub></em>. Every released action <em>a</em> is anchored to one revision <em>v</em>(<em>a</em>), its <strong>release cut</strong>.</p>
+            <div class="sketch-eq">
+              <div class="sketch-eq-head"><span class="sketch-eq-label">Read concordance</span><span class="sketch-tag">(1)</span></div>
+              <div class="sketch-eq-line">∀ <em>a</em>, ∀ coalition <em>S</em>:&nbsp; <em>S</em> ⊢ <em>k</em><sub><em>e</em>(<em>a</em>)</sub> &nbsp;⇒&nbsp; <em>S</em> ∩ Rd<sub><em>v</em>(<em>a</em>)</sub>(<em>g</em>) ≠ ∅</div>
+            </div>
+            <p>Write concordance is the dual event condition: every accepted write, admission, or administrative action <em>a</em> carries a live authorization at its cut <em>v</em>(<em>a</em>) and cannot be replayed once spent.</p>
+            <p class="sketch-insight"><strong>Takeaway:</strong> Fixing one release cut turns an ambiguous wish ("no reading after revocation") into an exact, checkable statement linking both clocks.</p>
+
+            <h3>2. Two impossibility boundaries <span class="sketch-status">Proved</span></h3>
+            <p>Before constructing any protocol, two elementary bounds rule out shortcuts: (i) any available release rule that is oblivious to the group roster <em>M<sub>e</sub></em> admits a counterexample leaking a fresh message to a revoked reader; (ii) by partition indistinguishability, an offline sender disconnected from the ledger cannot maintain read concordance at the live revision <em>v</em><sub>cur</sub> while staying available.</p>
+            <p class="sketch-insight"><strong>Takeaway:</strong> The release fence and explicit offline contracts are not optional engineering overhead; they are the minimum price of combining dynamic authorization with end to end encryption.</p>
+
+            <h3>3. Four rules, roster inclusion, and factorization <span class="sketch-status">Proved</span></h3>
+            <p>The ledger tracks a release fence <em>φ</em> ∈ {open, closed}, canonical epoch <em>e</em>*, and roster record <em>R</em> = {(<em>p</em>, <em>J<sub>p</sub></em>)}. Four rules govern transitions: <strong>Rule F</strong> closes <em>φ</em> atomically whenever a policy update kills any recorded <em>J<sub>p</sub></em>; <strong>Rule C</strong> installs a repair commit removing every dead leaf, rotating the ratchet path to a fresh epoch, and reopening <em>φ</em>; <strong>Rule R</strong> releases only while <em>φ</em> = open and signs a certificate committing to <em>H</em>(<em>m</em> ‖ salt) with salt encrypted inside the payload; <strong>Rule A</strong> checks and marks write authorizations spent atomically.</p>
+            <div class="sketch-eq">
+              <div class="sketch-eq-head"><span class="sketch-eq-label">Fence and roster invariant</span><span class="sketch-tag">(2)</span></div>
+              <div class="sketch-eq-line"><em>φ</em> = <span class="op">open</span> &nbsp;⇒&nbsp; <em>M</em><sub><em>e</em>*</sub> ⊆ Rd<sub><em>v</em></sub>(<em>g</em>)</div>
+            </div>
+            <p>Equation (2) holds by induction over all reachable ledger transitions (verified by hand, unbounded Z3 SMT, and axiom free Coq 8.18 proofs). Combining (2) with an explicit MLS key confinement interface factorizes read concordance cleanly:</p>
+            <div class="sketch-eq">
+              <div class="sketch-eq-head"><span class="sketch-eq-label">Classical read bound</span><span class="sketch-tag">(3)</span></div>
+              <div class="sketch-eq-line">Adv<sup>read</sup> ≤ Adv<sup>ETK</sup> + <em>T</em>(<em>T</em> − 1) 2<sup>−(<em>n</em>+1)</sup> + (<em>q<sub>H</sub></em> + <em>q<sub>m</sub></em>) 2<sup>−<em>λ</em></sup> + Adv<sup>AEAD</sup></div>
+            </div>
+            <p>In the symbolic model, roster inclusion plus machine checked TreeKEM key confinement yields exact read concordance with zero authorization error. Write concordance follows from unforgeable certificates, collision resistant content binding, and atomic spend marks. Real time linearizability and secrecy of the ledger signing key are provably necessary for online concordance.</p>
+            <p class="sketch-insight"><strong>Takeaway:</strong> Policy logic and cryptography separate cleanly: the authorization error is zero, and every term in (3) isolates one concrete primitive (MLS key confinement, secret tree hash collisions, hidden salt length, and authenticated encryption).</p>
+
+            <h3>4. Offline contracts: leases and causal views <span class="sketch-status">Proved</span></h3>
+            <p>Applying the same open fence lemma (2) at an earlier cut yields two offline contracts when a sender is unplugged:</p>
+            <div class="sketch-eq">
+              <div class="sketch-eq-head"><span class="sketch-eq-label">Offline lease staleness and causal exclusion</span><span class="sketch-tag">(4)</span></div>
+              <div class="sketch-eq-line"><em>t</em> &lt; <em>t<sub>r</sub></em> + Δ &nbsp; (tight under bounded clock error)</div>
+              <div class="sketch-eq-line">honest path <em>r</em> → <em>s</em> &nbsp;⇒&nbsp; revoked reader excluded at causal cut</div>
+            </div>
+            <p>Under a lease of length Δ, stale encryption after permanent revocation at <em>t<sub>r</sub></em> ends strictly before <em>t<sub>r</sub></em> + Δ. Under a causal cut (no clocks), signed ledger views travel with honest messages and merge by maximum step number; once a revocation <em>r</em> reaches a sender <em>s</em> along honest traffic, the revoked reader is excluded, which is optimal among available offline rules. Causal order alone gives no wall clock time bound, and receiver acceptance rules cannot restore confidentiality after encryption under a stale key.</p>
+            <p class="sketch-insight"><strong>Takeaway:</strong> Offline operation forces a binary choice: trust bounded clocks for a hard time ceiling (leases), or drop clocks entirely and accept that revocation travels only as fast as honest messages (causal views).</p>
+
+            <h3>5. Multiple groups, pending commits, and read domains <span class="sketch-status">Proved / Bounded</span></h3>
+            <p>Under one shared ledger governing a set of groups <em>G</em>, readership depends on both a general read grant and group delegation scope:</p>
+            <div class="sketch-eq">
+              <div class="sketch-eq-head"><span class="sketch-eq-label">Multi group reader predicate</span><span class="sketch-tag">(5)</span></div>
+              <div class="sketch-eq-line">Rd<sub><em>v</em></sub>(<em>g</em>) = { <em>p</em> : Rd<sup>0</sup><sub><em>v</em></sub>(<em>p</em>) ∧ Hd<sub><em>v</em></sub>(<em>p</em>, <em>g</em>) }</div>
+            </div>
+            <p>Every policy event must execute Rule F atomically across <em>every</em> affected group (including its own context group), restoring (2) per group and leaf signing key coherence across groups.</p>
+            <p>Because end to end encryption prevents the sequencer from checking whether honest members can decrypt a repair path, recoverable repair uses a delayed merge protocol: continuing effective administrators retain the last open parent epoch until the committer and every continuing effective administrator confirm local processing, allowing clean replacement of unreadable commits and refusing unsafe fallbacks if all administrators are lost. Public key derivation from one epoch secret cannot separate members of the same tree; per resource read concordance requires separate labelled ratchet trees with independent epoch secrets.</p>
+            <p class="sketch-insight"><strong>Takeaway:</strong> A ratchet tree is an indivisible confidentiality compartment: finer read permissions require separate trees, and a blind sequencer cannot force early merges without risking permanent split brain among administrators.</p>
+
+            <h3>6. Quantum random oracle model (QROM) <span class="sketch-status">GSD Proved</span> <span class="sketch-status is-cond">MLS Conditional</span></h3>
+            <p>Classical ratchet tree proofs inspect recorded hash query lists, which do not exist under quantum superposition queries. Placing binary projective detectors before each quantum query in Zhandry's compressed oracle (under one input per node and classical label probing) proves generalized selective decryption (GSD) with a single square root measurement cost:</p>
+            <div class="sketch-eq">
+              <div class="sketch-eq-head"><span class="sketch-eq-label">Quantum GSD indistinguishability bound</span><span class="sketch-tag">(6)</span></div>
+              <div class="sketch-eq-line">Adv<sup>GSD</sup>(<em>A</em>) ≤ <em>Kε</em> + <em>δ</em><sub>coll</sub> + 2 [(<em>q</em> + 2<em>N</em> + 1) Γ]<sup>1/2</sup></div>
+              <div class="sketch-eq-line">Γ = (3/2) <em>Kε</em> + <em>η<sub>G</sub></em> + <em>δ</em><sub>coll</sub></div>
+            </div>
+            <p>Here <em>K</em> = (<em>N</em> − 1)<sup>2</sup><em>r</em>, <em>ε</em> is quantum IND-CCA advantage, <em>η<sub>G</sub></em> = 2<em>Nκ</em>(9<em>q</em><sub>tot</sub> + 4<em>N</em>) 2<sup>−<em>n</em></sup> (with <em>q</em><sub>tot</sub> total oracle evaluations), and <em>δ</em><sub>coll</sub> &lt; 2(1 + <em>κ</em>)<em>N</em><sup>2</sup> 2<sup>−<em>n</em></sup>. At <em>n</em> = 384, <em>ε</em> = 2<sup>−192</sup>, <em>q</em> = 2<sup>64</sup>, and <em>N</em> = 2<sup>20</sup>, (6) evaluates to ≈ 2<sup>−42.71</sup> against ≈ 2<sup>−151</sup> classically. Lifting the full MLS key schedule onto a refined graph removes every classical query history search at injection sites, while remaining explicitly conditional on three assumptions: imported classical graph validity for safe epochs, modeling external joins as encrypting a fresh seed rather than native HPKE export, and excluding or fixing a classical exposure edge case for pending external commits.</p>
+            <p class="sketch-insight"><strong>How to read (6):</strong> Adv<sup>GSD</sup> bounds any quantum attacker's advantage over a coin flip in recognizing a hidden key seed; Γ (≈ 2<sup>−151.4</sup>) bounds the chance that any detector ever clicks. Because quantum probabilities are squared amplitudes, inserting <em>q</em> + 2<em>N</em> + 1 binary detectors disturbs the state amplitude by the square root [(<em>q</em> + 2<em>N</em> + 1) Γ]<sup>1/2</sup>, lifting the bound from 2<sup>−151</sup> classically to 2<sup>−42.71</sup>. That gap is a conservative proof cost rather than a real attack, and it shows how much extra primitive margin (longer seeds and stronger encryption) a quantum proof requires.</p>
+
+            <p class="boundary"><span>Verification &amp; boundary</span> The core roster invariants and single group administration rules are proved for arbitrary group sizes by hand induction, by an automated SMT solver (Z3, including rule deletion controls showing that dropping any rule produces a concrete attack), and by machine checked proofs in Coq 8.18 with no extra axioms. Multi group interactions and concrete numerical bounds are additionally backed by exhaustive finite state exploration and automated verification scripts. Guarantees stop at clear boundaries: preventing reuse of retired group branch identifiers is checked within finite state bounds rather than proved for unbounded sizes; computational bounds for offline cuts remain proof sketches; the full quantum MLS lift remains conditional on the three assumptions stated above; and all theorems cover the protocol design rather than compiled binaries directly.</p>
+
+            <p class="case-links">
+              <a href="#agent-trust-summary">Back to plain summary →</a>
+              <a href="#agent-trust-model">Open interactive model →</a>
+              <a href="projects.html#agent-trust">Project notes on Work →</a>
+            </p>
+          </article>
+
+          <!-- SUBTAB 3: INTERACTIVE 5-STAGE SIMULATOR -->
+          <section class="tab-panel demo-panel" id="agent-trust-model" aria-labelledby="at-demo-title">
+        <h2 id="at-demo-title" class="panel-title">Agent Trust interactive model</h2>
+
+        <noscript>
+          <p class="demo-noscript">This interactive five stage simulator needs JavaScript. Without JavaScript, read the full plain language overview in the Agent Trust summary tab above.</p>
+        </noscript>
+
+        <div class="demo-nav" role="group" aria-label="Simulator stages">
+          <button class="demo-stage-btn" data-demo-stage="1" aria-pressed="true" type="button"><span class="demo-sec">1</span>Two clocks leak</button>
+          <button class="demo-stage-btn" data-demo-stage="2" aria-pressed="false" type="button"><span class="demo-sec">2</span>Release gate &amp; tree repair</button>
+          <button class="demo-stage-btn" data-demo-stage="3" aria-pressed="false" type="button"><span class="demo-sec">3</span>Offline senders (Unplug Bob)</button>
+          <button class="demo-stage-btn" data-demo-stage="4" aria-pressed="false" type="button"><span class="demo-sec">4</span>Multiple groups &amp; recovery</button>
+          <button class="demo-stage-btn" data-demo-stage="5" aria-pressed="false" type="button"><span class="demo-sec">5</span>Quantum detectors</button>
+        </div>
+
+        <!-- STAGE 1 -->
+        <div class="demo-stage is-active" id="demo-stage-1">
+          <div class="demo-head">
+            <div>
+              <h3>1. Two clocks with no shared gate (why naive composition leaks)</h3>
+              <p>The permission ledger ticks on revision <span class="demo-mono">v</span>; the MLS ratchet tree ticks on epoch <span class="demo-mono">e</span>. Revoke Alice, then send a message from Bob.</p>
+            </div>
+            <button class="demo-btn" id="s1-reset-btn" type="button">Reset stage 1</button>
+          </div>
+
+          <div class="demo-grid-3">
+            <div class="demo-box">
+              <h4>Permission ledger <span class="demo-badge">Clock v</span></h4>
+              <div class="demo-clocks">
+                <div class="demo-clock"><div class="lbl">Policy rev</div><div class="val" id="s1-v">v = 0</div></div>
+                <div class="demo-clock"><div class="lbl">Tree epoch</div><div class="val" id="s1-e">e = 0</div></div>
+              </div>
+              <div class="demo-fence is-none">NO RELEASE GATE</div>
+              <div class="demo-agents" id="s1-agents"></div>
+              <div class="demo-note"><strong>Try this:</strong> click <em>Revoke Alice</em>, then <em>Bob sends message</em>. Both components obey their own rules, yet Alice reads the message.</div>
+            </div>
+
+            <div class="demo-box">
+              <h4>MLS ratchet tree <span class="demo-badge" id="s1-key-badge">K(e0)</span></h4>
+              <p class="demo-sub">Click any leaf, internal node, or root secret to inspect which agents can compute it.</p>
+              <figure class="demo-fig">
+                <svg id="s1-tree" viewBox="0 0 540 278" width="100%" height="265" role="img" aria-label="Four leaf MLS ratchet tree"></svg>
+                <figcaption>Fig. A1 — Four leaf ratchet tree. Every active leaf derives keys upward to the root epoch secret.</figcaption>
+              </figure>
+              <div class="demo-inspector" id="s1-inspector"><strong>Inspector:</strong> click any node above to see how secrets flow upward.</div>
+            </div>
+
+            <div class="demo-box">
+              <h4>Controls &amp; trace</h4>
+              <div class="demo-btns">
+                <button class="demo-btn danger" id="s1-revoke-btn" type="button">Revoke Alice</button>
+                <button class="demo-btn primary" id="s1-send-btn" type="button">Bob sends message</button>
+                <button class="demo-btn ok" id="s1-repair-btn" type="button">Manual tree update</button>
+              </div>
+              <div class="demo-status" id="s1-status">Ready.</div>
+              <h4 style="margin-top:1rem;">Event log</h4>
+              <div class="demo-log" id="s1-log"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STAGE 2 -->
+        <div class="demo-stage" id="demo-stage-2">
+          <div class="demo-head">
+            <div>
+              <h3>2. Locking the two clocks together: release gate and ratchet tree repair</h3>
+              <p>Revoking Alice locks the release gate atomically. Bob then rotates his direct path in the ratchet tree to evict Alice before the gate unlocks.</p>
+            </div>
+            <button class="demo-btn" id="s2-reset-btn" type="button">Reset stage 2</button>
+          </div>
+
+          <div class="demo-grid-3">
+            <div class="demo-box">
+              <h4>Synchronized ledger <span class="demo-badge ok">4 rules</span></h4>
+              <div class="demo-clocks">
+                <div class="demo-clock"><div class="lbl">Policy rev</div><div class="val" id="s2-v">v = 0</div></div>
+                <div class="demo-clock"><div class="lbl">Canonical</div><div class="val" id="s2-e">e* = 0</div></div>
+              </div>
+              <div class="demo-fence is-open" id="s2-fence">GATE OPEN</div>
+              <div class="demo-agents" id="s2-agents"></div>
+              <div class="demo-note"><strong>Why it splits cleanly:</strong> while the gate is open, nobody unauthorized sits in the tree (pure logic, checked in Z3 and Coq 8.18).</div>
+            </div>
+
+            <div class="demo-box">
+              <h4>Ratchet tree path rotation <span class="demo-badge ok" id="s2-key-badge">K(e0)</span></h4>
+              <p class="demo-sub">Repair blanks Alice's leaf and replaces only the keys along Bob's path to the root.</p>
+              <figure class="demo-fig">
+                <svg id="s2-tree" viewBox="0 0 540 278" width="100%" height="265" role="img" aria-label="Ratchet tree repair path rotation"></svg>
+                <figcaption>Fig. A2 — Repair commit rotates one logarithmic path to K(e1), isolating the evicted leaf.</figcaption>
+              </figure>
+              <div class="demo-inspector" id="s2-inspector"><strong>Inspector:</strong> click any node to inspect its state after revocation or repair.</div>
+            </div>
+
+            <div class="demo-box">
+              <h4>Protocol actions</h4>
+              <div class="demo-btns">
+                <button class="demo-btn danger" id="s2-revoke-btn" type="button">1. Revoke Alice</button>
+                <button class="demo-btn primary" id="s2-send-btn" type="button">2. Bob sends message</button>
+                <button class="demo-btn ok" id="s2-repair-btn" type="button" disabled>3. Repair ratchet tree</button>
+              </div>
+              <div style="margin-top:.85rem;padding-top:.7rem;border-top:1px solid var(--rule);">
+                <div class="demo-sub" style="margin-bottom:.35rem;"><strong>Hidden salt check:</strong> compare guessing "YES/NO" against a plain vs. salted stamp.</div>
+                <div class="demo-btns">
+                  <button class="demo-btn" id="s2-guess-bad" type="button">Attack unsalted stamp</button>
+                  <button class="demo-btn ok" id="s2-guess-good" type="button">Attack salted stamp</button>
+                </div>
+              </div>
+              <div class="demo-status ok" id="s2-status">Gate open at cut v = 0, epoch e* = 0.</div>
+              <h4 style="margin-top:1rem;">Event log</h4>
+              <div class="demo-log" id="s2-log"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STAGE 3 -->
+        <div class="demo-stage" id="demo-stage-3">
+          <div class="demo-head">
+            <div>
+              <h3>3. Unplugging Bob: offline timed tickets and peer relays</h3>
+              <p>When Bob loses contact with the permission ledger, live checks are impossible. Compare a timed ticket (lease) against signed snapshots riding on honest peer messages.</p>
+            </div>
+            <button class="demo-btn" id="s3-reset-btn" type="button">Reset stage 3</button>
+          </div>
+
+          <div class="demo-grid-2">
+            <div class="demo-box">
+              <h4>Offline contract controls</h4>
+              <div class="demo-btns" style="margin-bottom:.75rem;">
+                <button class="demo-btn primary" id="s3-mode-lease" type="button">Timed ticket (lease)</button>
+                <button class="demo-btn" id="s3-mode-causal" type="button">Passing notes (no clocks)</button>
+              </div>
+
+              <div id="s3-lease-controls">
+                <p class="demo-sub">Bob received a signed ticket at <span class="demo-mono">t = 0s</span> valid for <span class="demo-mono">Delta</span> seconds. At <span class="demo-mono">t = 4s</span>, the ledger revokes Alice while Bob is offline.</p>
+                <div class="demo-slider">
+                  <label for="s3-time">Elapsed time t:</label>
+                  <input id="s3-time" type="range" min="0" max="16" value="2">
+                  <span id="s3-time-val">t = 2s</span>
+                </div>
+                <div class="demo-slider">
+                  <label for="s3-delta">Ticket length Delta:</label>
+                  <input id="s3-delta" type="range" min="5" max="12" value="10">
+                  <span id="s3-delta-val">10s</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;" class="demo-mono">
+                  <span id="s3-lease-label">Timed ticket: valid</span>
+                  <span id="s3-lease-rem">8s left</span>
+                </div>
+                <div class="demo-meter"><div class="demo-meter-fill" id="s3-lease-bar" style="width:80%;background:var(--ok);"></div></div>
+              </div>
+
+              <div id="s3-causal-controls" style="display:none;">
+                <p class="demo-sub">No clocks are used. Carol is online and knows Alice was revoked at <span class="demo-mono">v = 1</span>. Bob stays on <span class="demo-mono">v = 0</span> until Carol sends him an honest message carrying her signed snapshot.</p>
+                <div class="demo-btns">
+                  <button class="demo-btn" id="s3-relay-btn" type="button">Carol sends honest message to Bob (signed v = 1)</button>
+                </div>
+              </div>
+
+              <div class="demo-btns" style="margin-top:.75rem;">
+                <button class="demo-btn primary" id="s3-send-btn" type="button">Bob sends offline message</button>
+                <button class="demo-btn danger" id="s3-myth-btn" type="button">Test receiver filter myth</button>
+              </div>
+
+              <div class="demo-status" id="s3-status">Ready.</div>
+              <div class="demo-note"><strong>Why receiver filters fail:</strong> dropping a stale message at Carol cannot stop Alice from intercepting and decrypting the ciphertext already sent under <span class="demo-mono">K(e0)</span>.</div>
+            </div>
+
+            <div class="demo-box">
+              <h4>Disconnected network <span class="demo-badge" id="s3-mode-badge">Lease ticket</span></h4>
+              <figure class="demo-fig">
+                <svg id="s3-network" viewBox="0 0 540 298" width="100%" height="285" role="img" aria-label="Disconnected four agent network diagram"></svg>
+                <figcaption>Fig. A3 — Bob is disconnected from the ledger and holds old key K(e0); Carol and Dave are online; Alice observes the wire.</figcaption>
+              </figure>
+              <div class="demo-inspector" id="s3-explain"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STAGE 4 -->
+        <div class="demo-stage" id="demo-stage-4">
+          <div class="demo-head">
+            <div>
+              <h3>4. Multiple ratchet trees and recoverable pending updates</h3>
+              <p>Separate confidentiality zones require separate ratchet trees under one shared ledger. Reassign Alice from Project Alpha to Project Beta, then test pending recovery when an update is unreadable.</p>
+            </div>
+            <button class="demo-btn" id="s4-reset-btn" type="button">Reset stage 4</button>
+          </div>
+
+          <div class="demo-grid-2">
+            <div class="demo-box">
+              <h4>Shared ledger &amp; two trees</h4>
+              <div class="demo-btns" style="margin-bottom:.65rem;">
+                <button class="demo-btn" id="s4-naive-btn" type="button">Naive fencing (fault)</button>
+                <button class="demo-btn primary" id="s4-r8-btn" type="button">Atomic fencing &amp; delayed merge</button>
+              </div>
+              <p class="demo-sub" id="s4-mode-desc"></p>
+
+              <div class="demo-mini-grid">
+                <div class="demo-box demo-box-soft" style="padding:.7rem .8rem;">
+                  <h4 style="font-size:.92rem;">Project Alpha <span class="demo-badge ok" id="s4-alpha-fence">OPEN</span></h4>
+                  <div class="demo-mono" id="s4-alpha-roster">Alice, Bob (Admin), Carol (Admin)</div>
+                  <div class="demo-mono" id="s4-alpha-epoch" style="margin-top:.25rem;color:var(--muted);">Epoch e0 | Pending: none</div>
+                </div>
+                <div class="demo-box demo-box-soft" style="padding:.7rem .8rem;">
+                  <h4 style="font-size:.92rem;">Project Beta <span class="demo-badge ok" id="s4-beta-fence">OPEN</span></h4>
+                  <div class="demo-mono" id="s4-beta-roster">Bob (Admin), Dave</div>
+                  <div class="demo-mono" style="margin-top:.25rem;color:var(--muted);">Epoch e0 | Pending: none</div>
+                </div>
+              </div>
+
+              <div class="demo-btns" style="margin-top:.75rem;">
+                <button class="demo-btn danger" id="s4-reparent-btn" type="button">1. Reassign Alice: Alpha to Beta</button>
+                <button class="demo-btn primary" id="s4-send-alpha" type="button">Send Alpha message</button>
+              </div>
+
+              <div style="margin-top:.85rem;padding-top:.75rem;border-top:1px solid var(--rule);">
+                <div class="demo-sub" style="margin-bottom:.35rem;"><strong>Pending update recovery:</strong> admins hold parent <span class="demo-mono">e0</span> until every continuing admin confirms decryption.</div>
+                <div class="demo-btns">
+                  <button class="demo-btn" id="s4-stage-good" type="button" disabled>2a. Stage readable update</button>
+                  <button class="demo-btn danger" id="s4-stage-bad" type="button" disabled>2b. Stage unreadable update</button>
+                  <button class="demo-btn ok" id="s4-confirm-btn" type="button" disabled>3a. Admins confirm &amp; open</button>
+                  <button class="demo-btn" id="s4-replace-btn" type="button" disabled>3b. Replace from parent e0</button>
+                </div>
+              </div>
+
+              <div class="demo-status ok" id="s4-status">Ready.</div>
+            </div>
+
+            <div class="demo-box">
+              <h4>Pending update state machine</h4>
+              <figure class="demo-fig">
+                <svg id="s4-fsm" viewBox="0 0 540 200" width="100%" height="190" role="img" aria-label="Pending commit state machine"></svg>
+                <figcaption>Fig. A4 — Delayed merge keeps continuing administrators aligned on parent e0 so an unreadable commit can be replaced cleanly.</figcaption>
+              </figure>
+              <h4 style="margin-top:1rem;">Audit trace</h4>
+              <div class="demo-log" id="s4-log" style="max-height:185px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STAGE 5 -->
+        <div class="demo-stage" id="demo-stage-5">
+          <div class="demo-head">
+            <div>
+              <h3>5. Quantum attackers: binary detectors and exact Theorem 1 bounds</h3>
+              <p>A quantum computer queries hash functions in superposition, leaving no classical query log. Compare full measurement against a coarse binary detector and vary the exact quantum GSD bound parameters.</p>
+            </div>
+            <button class="demo-btn" id="s5-reset-btn" type="button">Reset stage 5</button>
+          </div>
+
+          <div class="demo-grid-2">
+            <div class="demo-box">
+              <h4>Quantum query experiment</h4>
+              <div class="demo-btns" style="margin-bottom:.75rem;">
+                <button class="demo-btn" id="s5-classic-btn" type="button">Full query read (collapses wave)</button>
+                <button class="demo-btn primary" id="s5-binary-btn" type="button">Binary detector (proved)</button>
+              </div>
+              <figure class="demo-fig">
+                <svg id="s5-viz" viewBox="0 0 540 225" width="100%" height="215" role="img" aria-label="Quantum binary detector diagram"></svg>
+                <figcaption>Fig. A5 — Full inspection destroys interference; a coarse yes/no detector pays a single square root cost.</figcaption>
+              </figure>
+              <div class="demo-btns" style="margin-top:.7rem;">
+                <button class="demo-btn primary" id="s5-fire-btn" type="button">Fire superposition query</button>
+              </div>
+              <div class="demo-status" id="s5-status">Ready.</div>
+            </div>
+
+            <div class="demo-box">
+              <h4>Theorem 1 bound calculator</h4>
+              <p class="demo-sub">Evaluates the proved quantum GSD bound directly in <span class="demo-mono">log2</span> scale (<span class="demo-mono">r = 1</span>, <span class="demo-mono">kappa = 2</span>).</p>
+
+              <div class="demo-slider">
+                <label for="s5-n">Seed length n:</label>
+                <input id="s5-n" type="range" min="256" max="512" step="128" value="384">
+                <span id="s5-n-val">384 bit</span>
+              </div>
+              <div class="demo-slider">
+                <label for="s5-eps">IND-CCA (-log2 eps):</label>
+                <input id="s5-eps" type="range" min="128" max="384" step="64" value="192">
+                <span id="s5-eps-val">192 bit</span>
+              </div>
+              <div class="demo-slider">
+                <label for="s5-q">Queries log2(q):</label>
+                <input id="s5-q" type="range" min="40" max="80" step="4" value="64">
+                <span id="s5-q-val">2^64</span>
+              </div>
+              <div class="demo-slider">
+                <label for="s5-N">Graph nodes log2(N):</label>
+                <input id="s5-N" type="range" min="10" max="24" step="2" value="20">
+                <span id="s5-N-val">2^20</span>
+              </div>
+
+              <div style="margin-top:.7rem;">
+                <div style="display:flex;justify-content:space-between;font-size:.86rem;">
+                  <span>Classical reference (<span class="demo-mono">2 N^2 eps</span>)</span>
+                  <span class="demo-mono" id="s5-class-bound">2^(-151.00)</span>
+                </div>
+                <div class="demo-meter"><div class="demo-meter-fill" id="s5-class-bar" style="width:78%;background:var(--ok);"></div></div>
+
+                <div style="display:flex;justify-content:space-between;font-size:.86rem;">
+                  <span>Quantum GSD bound (Theorem 1c)</span>
+                  <span class="demo-mono" id="s5-quant-bound">2^(-42.71)</span>
+                </div>
+                <div class="demo-meter"><div class="demo-meter-fill" id="s5-quant-bar" style="width:22%;background:var(--ink);"></div></div>
+              </div>
+
+              <div class="demo-inspector" id="s5-bound-note"></div>
+              <div class="demo-note"><strong>Boundary:</strong> the quantum GSD theorem is proved in full; lifting the full MLS key schedule remains explicitly conditional on imported graph validity, external commit modeling, and an exposure fix.</div>
+            </div>
+          </div>
+        </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- PROJECT TAB 2: PQC COURSE -->
+      <article class="tab-panel case outreach-project outreach-summary" id="pqc-outreach" aria-labelledby="pqc-outreach-title">
+        <p class="case-meta">Open education · Spanish · 2026</p>
+        <h2 id="pqc-outreach-title">Curso de Criptografía Post-Cuántica</h2>
+        <p class="case-tagline">A hands on 16 hour course explaining the post quantum migration to the engineers who have to deploy it.</p>
+        <p>Many teams hear about post quantum cryptography only as compliance checklists or abstract lattice math. This free, open source course bridges the gap in six structured modules: from Shor's algorithm and concrete threat timelines through ML-KEM, ML-DSA, SLH-DSA, hybrid TLS 1.3 deployments, and quantum key distribution.</p>
+        <p>Every topic pairs readable theory with practical tooling: five in browser interactive demos for building intuition immediately, and five reproducible hands on labs using <code>liboqs</code>, OpenSSL 3.5, and Qiskit.</p>
+        <p class="boundary"><span>Scope</span> Written in Spanish for practicing software and security engineers. The labs use open source reference stacks and test certificates, not production key management infrastructure.</p>
+        <p class="case-links">
+          <a class="text-link" href="https://dasobral.github.io/curso-pqc/" target="_blank" rel="noopener noreferrer" hreflang="es">Open the course</a>
+          <a class="text-link" href="https://github.com/dasobral/curso-pqc" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
+          <a href="projects.html#pqc-course">Entry on Work →</a>
+        </p>
+      </article>
+
+      <!-- PROJECT TAB 3: BELOW THE ABSTRACTION (SUBSTACK) -->
+      <article class="tab-panel case outreach-project outreach-summary" id="substack-outreach" aria-labelledby="substack-outreach-title">
+        <p class="case-meta">Newsletter · English &amp; Spanish · Substack</p>
+        <h2 id="substack-outreach-title">Below the Abstraction</h2>
+        <p class="case-tagline">Notes on what breaks one layer beneath comfortable software, security, and cryptographic abstractions.</p>
+        <p>Modern engineering relies on clean boxes: "call revoke", "turn on end to end encryption", "use a random number generator", "swap in post quantum algorithms". Most real failures happen at the seams where two valid boxes compose under hidden assumptions.</p>
+        <p><em>Below the Abstraction</em> publishes plain language essays in English and Spanish examining those seams across entropy, cryptographic keys, secure protocols, autonomous systems, and physics inspired mental models, always stating clearly what is established and where the evidence stops.</p>
+        <p class="case-links">
+          <a class="text-link" href="https://belowtheabstraction.substack.com/" target="_blank" rel="noopener noreferrer">Read on Substack</a>
+          <a href="#agent-trust-summary">Agent Trust public note →</a>
+          <a class="text-link" href="https://github.com/dasobral/skills" target="_blank" rel="noopener noreferrer">Portable agent skills on GitHub</a>
+        </p>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© <time data-year>2026</time> Daniel Sobral Blanco · Madrid</p>
+      <p class="footer-links"><a href="mailto:dasobral93@gmail.com">dasobral93@gmail.com</a><a href="https://github.com/dasobral" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://orcid.org/0000-0001-9559-3651" target="_blank" rel="noopener noreferrer">ORCID</a><a href="https://www.linkedin.com/in/dasobral" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://belowtheabstraction.substack.com/" target="_blank" rel="noopener noreferrer">Substack</a></p>
+    </div>
+  </footer>
+</body>
+</html>

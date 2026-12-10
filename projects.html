@@ -20,7 +20,7 @@
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="index.html" aria-label="Daniel Sobral Blanco — home">dsb<span aria-hidden="true">.</span></a>
-      <nav class="site-nav" aria-label="Primary navigation"><a href="index.html">About</a><a href="projects.html" aria-current="page">Work</a><a href="research.html">Research</a></nav>
+      <nav class="site-nav" aria-label="Primary navigation"><a href="index.html">About</a><a href="projects.html" aria-current="page">Work</a><a href="research.html">Research</a><a href="outreach.html">Outreach</a></nav>
       <div class="header-tools">
         <button class="theme-toggle" type="button" hidden><span class="theme-icon" aria-hidden="true"></span><span class="theme-label">Theme</span></button>
         <a class="header-mail" href="mailto:dasobral93@gmail.com">Email</a>
@@ -42,7 +42,7 @@
         <a href="#qkd-kem" data-tab>Hybrid QKD for TLS &amp; IPsec<small>C · 2025</small></a>
         <a href="#openmls-qrand" data-tab>openmls-qrand<small>Rust · 2026</small></a>
         <a href="#pqc-course" data-tab>PQC course<small>Teaching · 2026</small></a>
-        <a href="#more" data-tab>More projects<small>4 smaller</small></a>
+        <a href="#more" data-tab>More projects<small>6 repos</small></a>
       </nav>
 
       <section class="tab-panel stack-panel" id="stack" aria-labelledby="stack-title">
@@ -50,9 +50,9 @@
         <figure class="stack-figure" aria-labelledby="stack-caption">
           <ol class="stack">
             <li class="layer">
-              <div class="layer-name"><span class="layer-index">4</span><h3>Authority</h3><p>Is this agent actually allowed to do this?</p></div>
-              <p class="layer-work">Cryptographic principals for software agents, attenuated delegation, revocation, and invocation provenance, so a privileged intermediary can’t launder rights.</p>
-              <ul class="evidence"><li><a href="#agent-trust">Agent Trust</a></li><li>Rust · OpenMLS</li></ul>
+              <div class="layer-name"><span class="layer-index">4</span><h3>Authority</h3><p>Is this participant still allowed to act?</p></div>
+              <p class="layer-work">Cryptographic principals for autonomous systems and software agents, attenuated delegation, revocation, and invocation provenance, bound to MLS ratchet trees so a privileged intermediary can’t launder rights.</p>
+              <ul class="evidence"><li><a href="#agent-trust">Agent Trust</a></li><li><a href="outreach.html#agent-trust-model">Interactive model</a></li><li>Rust · OpenMLS · Coq · Z3</li></ul>
             </li>
             <li class="layer">
               <div class="layer-name"><span class="layer-index">3</span><h3>Protocols</h3><p>Can quantum-safe keys enter real protocols?</p></div>
@@ -75,13 +75,14 @@
       </section>
 
       <article class="tab-panel case" id="agent-trust" aria-labelledby="agent-trust-title">
-        <p class="case-meta">2026 · Rust, Python · OpenMLS, SQLite · private repository</p>
+        <p class="case-meta">2026 · Rust, Python, Coq, Z3 · OpenMLS, SQLite · private repository</p>
         <h2 id="agent-trust-title">Agent Trust</h2>
-        <p class="case-tagline">Authority for AI agents that can be checked, not assumed.</p>
-        <p>When an agent acts for a user through other agents, ordinary authorization and group membership drift apart. Agent Trust is a laboratory that binds them: a durable kernel orders policy, delegation, release and revocation; a real OpenMLS adapter binds group admission to signed certificates; and an independent Python oracle replays every trace without importing the code it checks.</p>
+        <p class="case-tagline">Authority for autonomous systems and AI agents that is checked, not assumed.</p>
+        <p>When an autonomous system delegates tasks across agents, field nodes, or ephemeral services, ordinary authorization and encrypted group membership drift apart. Agent Trust pairs a working laboratory with a formal protocol analysis: a durable kernel orders policy, delegation, release and revocation; an OpenMLS adapter binds ratchet tree membership to signed release cuts; an independent Python oracle replays traces without importing the code it checks; and unbounded Z3 and Coq 8.18 proofs verify the core roster invariants alongside a quantum random oracle proof for key tree confidentiality.</p>
 <pre class="snippet" aria-label="Confused-deputy rule"><code>child(read) → parent(read,write) → WRITE   <span class="deny">DENY</span>
 parent(read,write) → WRITE                <span class="allow">ALLOW</span></code></pre>
-        <p class="boundary"><span>Boundary</span> Research software. The verifier fails closed, and it still reports <code>full_lap_mls = false</code> because full coupling to MLS isn’t proven yet.</p>
+        <p class="boundary"><span>Boundary</span> Research software and formal protocol analysis. The proofs cover the protocol design and transition rules rather than compiled Rust binaries directly; preventing retired branch identifier reuse rests on bounded checks; and lifting full MLS key schedules against quantum adversaries stays conditional on stated modeling assumptions.</p>
+        <p class="case-links"><a href="outreach.html#agent-trust-summary">Public note →</a><a href="outreach.html#agent-trust-sketch">Formal sketch →</a><a href="outreach.html#agent-trust-model">Interactive model →</a></p>
       </article>
 
       <article class="tab-panel case" id="qkd-kem" aria-labelledby="qkd-kem-title">
@@ -90,7 +91,7 @@ parent(read,write) → WRITE                <span class="allow">ALLOW</span></co
         <p class="case-tagline">Getting pre-shared quantum keys through protocols built for key exchange.</p>
         <p>QKD hands you keys in advance; TLS and IKEv2 expect to negotiate them. With the UC3M team I worked on QKD-KEM, an OpenSSL provider that carries QKD into TLS 1.3, including the stateful ETSI 004 interface most work skips, and then its IPsec counterpart, which runs QKD and post-quantum methods in parallel instead of in sequence. On real QKD hardware the parallel design avoided the multiplied latency of sequential hybrids.</p>
         <p class="boundary"><span>Boundary</span> Two peer-reviewed IEEE ISCC 2025 papers. The IPsec study is a preprint.</p>
-        <p class="case-links"><a href="research.html#ref-1">QKD-KEM [1]</a><a href="research.html#ref-2">Key relay [2]</a><a href="research.html#ref-3">IPsec [3]</a></p>
+        <p class="case-links"><a href="research.html#ref-1">QKD-KEM [1]</a><a href="research.html#ref-2">Key relay [2]</a><a href="research.html#ref-3">IPsec [3]</a><a class="text-link" href="https://github.com/qursa-uc3m/qkd-kem-provider" target="_blank" rel="noopener noreferrer">qkd-kem-provider</a><a class="text-link" href="https://github.com/qursa-uc3m/qkd-plugins-strongswan" target="_blank" rel="noopener noreferrer">qkd-plugins-strongswan</a></p>
       </article>
 
       <article class="tab-panel case" id="openmls-qrand" aria-labelledby="qrand-title">
@@ -111,13 +112,15 @@ parent(read,write) → WRITE                <span class="allow">ALLOW</span></co
       </article>
 
       <article class="tab-panel case" id="more" aria-labelledby="more-title">
-        <p class="case-meta">Smaller and side projects</p>
+        <p class="case-meta">Public repositories &amp; supporting code</p>
         <h2 id="more-title">More projects</h2>
         <ul class="also">
+          <li><a href="https://github.com/dasobral/skills" target="_blank" rel="noopener noreferrer">Portable Skills</a><span>Reusable agent skills, hooks, rules and plugins shared across Cursor, Claude Code and Codex.</span></li>
+          <li><a href="https://github.com/dasobral/astrobiases_multipops" target="_blank" rel="noopener noreferrer">astrobiases_multipops</a><span>Research code behind paper [4]: galaxy-correlation multipoles and Fisher forecasts for multi-population surveys.</span></li>
           <li><a href="https://github.com/dasobral/qaoa-portfolio" target="_blank" rel="noopener noreferrer">QAOA Portfolio</a><span>Rust QUBO core and PennyLane QAOA, benchmarked against classical baselines.</span></li>
-          <li><strong>PQC Auth API</strong><span>Reference ML-DSA challenge–response enrollment and login.</span></li>
-          <li><a href="https://github.com/dasobral/skills" target="_blank" rel="noopener noreferrer">Portable Skills</a><span>One source of agent skills, adapted for several coding agents.</span></li>
-          <li><a href="https://github.com/dasobral/astrobiases_multipops" target="_blank" rel="noopener noreferrer">astrobiases_multipops</a><span>Research code behind paper [4]: galaxy-correlation multipoles and Fisher forecasts.</span></li>
+          <li><a href="https://github.com/dasobral/qc-notebooks" target="_blank" rel="noopener noreferrer">qc-notebooks</a><span>Introductory Qiskit notebooks covering quantum circuits and foundational algorithms.</span></li>
+          <li><a href="https://github.com/dasobral/dasobral.github.io" target="_blank" rel="noopener noreferrer">dasobral.github.io</a><span>This zero-build static preprint site: Three.js potential scene, interactive protocol simulator, and contract test suite.</span></li>
+          <li><strong>PQC Auth API (private reference)</strong><span>Reference ML-DSA challenge–response enrollment and login with explicit threat-model boundaries.</span></li>
         </ul>
       </article>
     </div>
@@ -127,7 +130,7 @@ parent(read,write) → WRITE                <span class="allow">ALLOW</span></co
   <footer class="site-footer">
     <div class="container footer-inner">
       <p>© <time data-year>2026</time> Daniel Sobral Blanco · Madrid</p>
-      <p class="footer-links"><a href="mailto:dasobral93@gmail.com">dasobral93@gmail.com</a><a href="https://github.com/dasobral" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://orcid.org/0000-0001-9559-3651" target="_blank" rel="noopener noreferrer">ORCID</a><a href="https://www.linkedin.com/in/dasobral" target="_blank" rel="noopener noreferrer">LinkedIn</a></p>
+      <p class="footer-links"><a href="mailto:dasobral93@gmail.com">dasobral93@gmail.com</a><a href="https://github.com/dasobral" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://orcid.org/0000-0001-9559-3651" target="_blank" rel="noopener noreferrer">ORCID</a><a href="https://www.linkedin.com/in/dasobral" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://belowtheabstraction.substack.com/" target="_blank" rel="noopener noreferrer">Substack</a></p>
     </div>
   </footer>
 </body>

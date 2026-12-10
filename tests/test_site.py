@@ -6,7 +6,7 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGES = ("index.html", "projects.html", "research.html")
+PAGES = ("index.html", "projects.html", "research.html", "outreach.html")
 ALL_PAGES = PAGES + ("404.html",)
 REDIRECTS = {
     "profile.html": "index.html#experience",
@@ -14,8 +14,10 @@ REDIRECTS = {
 }
 REQUIRED_ASSETS = (
     "assets/css/styles.css",
+    "assets/css/demo.css",
     "assets/js/main.js",
     "assets/js/figure.js",
+    "assets/js/agent-trust-demo.js",
     "assets/js/vendor/three.module.min.js",
     "assets/js/vendor/three.core.js",
     "assets/js/vendor/three.LICENSE",
@@ -254,6 +256,7 @@ class SiteContractTests(unittest.TestCase):
                 "https://github.com/dasobral",
                 "https://orcid.org/0000-0001-9559-3651",
                 "https://www.linkedin.com/in/dasobral",
+                "https://belowtheabstraction.substack.com/",
             ):
                 with self.subTest(page=filename, route=route):
                     self.assertIn(route, hrefs)
@@ -281,6 +284,26 @@ class SiteContractTests(unittest.TestCase):
                 source = attrs.get("src") or (attrs.get("href") if attrs.get("rel") in ("stylesheet", "icon") else "")
                 with self.subTest(page=filename, source=source):
                     self.assertFalse(str(source).startswith(("http:", "https:", "//")))
+
+    def test_outreach_includes_agent_trust_summary_and_demo(self):
+        page = parse_page("outreach.html")
+        tabs = [attrs.get("href") for attrs in page.tags("a") if "data-tab" in attrs]
+        self.assertEqual(
+            tabs,
+            [
+                "#agent-trust",
+                "#pqc-outreach",
+                "#substack-outreach",
+                "#agent-trust-summary",
+                "#agent-trust-sketch",
+                "#agent-trust-model",
+            ],
+        )
+        self.assertIn("agent trust", page.visible_text)
+        self.assertIn("ratchet trees", page.visible_text)
+        self.assertIn("read concordance", page.visible_text)
+        self.assertIn("below the abstraction", page.visible_text)
+        self.assertIn("assets/js/agent-trust-demo.js", [attrs.get("src", "") for attrs in page.tags("script")])
 
     def test_pages_contain_no_placeholder_copy(self):
         for filename in ALL_PAGES:
